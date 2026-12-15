@@ -58,10 +58,10 @@ export default function ReceivedApplications() {
                 <p><strong>Status:</strong> <span className={`status-${application.status?.toLowerCase()}`}>{application.status}</span></p>
                 {canReview && (
                   <div className="card-actions">
-                    <button className="primary-btn" disabled={busyId === application._id} onClick={() => updateStatus(application._id, 'approve')}>
+                    <button className="primary-btn" disabled={Boolean(busyId)} onClick={() => updateStatus(application._id, 'approve')}>
                       {busyId === application._id ? 'Updating…' : 'Approve'}
                     </button>
-                    <button className="danger-btn" disabled={busyId === application._id} onClick={() => updateStatus(application._id, 'reject')}>Reject</button>
+                    <button className="danger-btn" disabled={Boolean(busyId)} onClick={() => updateStatus(application._id, 'reject')}>Reject</button>
                   </div>
                 )}
               </article>
