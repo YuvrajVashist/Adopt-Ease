@@ -7,12 +7,18 @@ export default function PetCard({ pet, ownerView = false }) {
 
   return (
     <article className="dog-card">
-      <img src={image} alt={pet.name} loading="lazy" />
+      <div className="dog-card-image">
+        <img src={image} alt={`Photo of ${pet.name}`} loading="lazy" />
+        {pet.vaccinationStatus && <span className="vaccination-badge">Vaccinated</span>}
+      </div>
       <div className="dog-card-content">
         <span className="pet-badge">{ownerView ? pet.adoptionStatus : pet.species}</span>
         <h3>{pet.name}</h3>
         <p>{pet.breed} · {pet.age} {pet.age === 1 ? 'year' : 'years'}</p>
-        <p>{pet.location}</p>
+        <div className="pet-card-meta">
+          {pet.gender && <span>{pet.gender}</span>}
+          {pet.location && <span>{pet.location}</span>}
+        </div>
         <div className="card-actions">
           <Link className="primary-btn" to={`/listings/${pet._id}`}>View Details</Link>
           {ownerView && (
