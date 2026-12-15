@@ -14,6 +14,7 @@ export default function Listings() {
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [species, setSpecies] = useState(searchParams.get('species') || '');
   const [gender, setGender] = useState(searchParams.get('gender') || '');
+  const [sortBy, setSortBy] = useState(searchParams.get('sort') || 'newest');
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -23,6 +24,7 @@ export default function Listings() {
     setSearch(searchParams.get('search') || '');
     setSpecies(searchParams.get('species') || '');
     setGender(searchParams.get('gender') || '');
+    setSortBy(searchParams.get('sort') || 'newest');
     setLoading(true);
     setError('');
 
@@ -49,12 +51,22 @@ export default function Listings() {
     if (search.trim()) params.search = search.trim();
     if (species) params.species = species;
     if (gender) params.gender = gender;
+    if (sortBy !== 'newest') params.sort = sortBy;
     setSearchParams(params);
   }
 
-  const visibleListings = gender
+  const filteredListings = gender
     ? listings.filter((pet) => pet.gender === gender)
     : listings;
+  const visibleListings = [...filteredListings];
+
+  if (sortBy === 'name') {
+    visibleListings.sort((first, second) => first.name.localeCompare(second.name));
+  } else if (sortBy === 'age-ascending') {
+    visibleListings.sort((first, second) => first.age - second.age);
+  } else if (sortBy === 'age-descending') {
+    visibleListings.sort((first, second) => second.age - first.age);
+  }
 
   return (
     <section className="section page-section">
@@ -80,9 +92,15 @@ export default function Listings() {
           <option value="">Any gender</option>
           {genderOptions.map((item) => <option key={item} value={item}>{item}</option>)}
         </select>
+        <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label="Sort pets">
+          <option value="newest">Newest first</option>
+          <option value="name">Name A–Z</option>
+          <option value="age-ascending">Youngest first</option>
+          <option value="age-descending">Oldest first</option>
+        </select>
         <button className="primary-btn" type="submit">Search</button>
-        {(searchParams.has('search') || searchParams.has('species') || searchParams.has('gender')) && (
-          <button className="secondary-btn" type="button" onClick={() => { setSearch(''); setSpecies(''); setGender(''); setSearchParams({}); }}>
+        {(searchParams.has('search') || searchParams.has('species') || searchParams.has('gender') || searchParams.has('sort')) && (
+          <button className="secondary-btn" type="button" onClick={() => { setSearch(''); setSpecies(''); setGender(''); setSortBy('newest'); setSearchParams({}); }}>
             Clear
           </button>
         )}
