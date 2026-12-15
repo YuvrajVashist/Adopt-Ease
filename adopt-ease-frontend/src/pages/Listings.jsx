@@ -17,6 +17,7 @@ export default function Listings() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    let active = true;
     setSearch(searchParams.get('search') || '');
     setSpecies(searchParams.get('species') || '');
     setLoading(true);
@@ -24,9 +25,19 @@ export default function Listings() {
 
     const query = searchParams.toString();
     get(`/listings${query ? `?${query}` : ''}`)
-      .then((result) => setListings(result.data || []))
-      .catch((err) => setError(getErrorMessage(err)))
-      .finally(() => setLoading(false));
+      .then((result) => {
+        if (active) setListings(result.data || []);
+      })
+      .catch((err) => {
+        if (active) setError(getErrorMessage(err));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [searchParams]);
 
   function handleSearch(event) {
