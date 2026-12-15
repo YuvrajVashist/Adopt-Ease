@@ -1,16 +1,25 @@
+import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { ErrorMessage } from './Status.jsx';
+import { getErrorMessage } from '../services/api.js';
 
 export default function Navbar() {
   const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
 
   async function handleLogout() {
+    setLogoutError('');
+    setLoggingOut(true);
     try {
       await logout();
       navigate('/', { replace: true });
     } catch (error) {
-      console.error('Logout failed:', error);
+      setLogoutError(getErrorMessage(error));
+    } finally {
+      setLoggingOut(false);
     }
   }
 
@@ -28,8 +37,8 @@ export default function Navbar() {
           <>
             <NavLink to="/listings/new">List a Pet</NavLink>
             <NavLink to="/profile">Profile</NavLink>
-            <button className="secondary-btn nav-button" onClick={handleLogout}>
-              Logout
+            <button className="secondary-btn nav-button" type="button" onClick={handleLogout} disabled={loggingOut}>
+              {loggingOut ? 'Logging out…' : 'Logout'}
             </button>
           </>
         )}
@@ -41,6 +50,7 @@ export default function Navbar() {
           </>
         )}
       </nav>
+      <ErrorMessage message={logoutError} />
     </header>
   );
 }
