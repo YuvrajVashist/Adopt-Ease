@@ -16,8 +16,10 @@ export default function Listings() {
   const [gender, setGender] = useState(searchParams.get('gender') || '');
   const [sortBy, setSortBy] = useState(searchParams.get('sort') || 'newest');
   const [listings, setListings] = useState([]);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const pageSize = 9;
 
   useEffect(() => {
     let active = true;
@@ -25,6 +27,7 @@ export default function Listings() {
     setSpecies(searchParams.get('species') || '');
     setGender(searchParams.get('gender') || '');
     setSortBy(searchParams.get('sort') || 'newest');
+    setPage(1);
     setLoading(true);
     setError('');
 
@@ -52,6 +55,7 @@ export default function Listings() {
     if (species) params.species = species;
     if (gender) params.gender = gender;
     if (sortBy !== 'newest') params.sort = sortBy;
+    setPage(1);
     setSearchParams(params);
   }
 
@@ -67,6 +71,9 @@ export default function Listings() {
   } else if (sortBy === 'age-descending') {
     visibleListings.sort((first, second) => second.age - first.age);
   }
+
+  const pageCount = Math.max(1, Math.ceil(visibleListings.length / pageSize));
+  const pageListings = visibleListings.slice((page - 1) * pageSize, page * pageSize);
 
   return (
     <section className="section page-section">
@@ -100,7 +107,7 @@ export default function Listings() {
         </select>
         <button className="primary-btn" type="submit">Search</button>
         {(searchParams.has('search') || searchParams.has('species') || searchParams.has('gender') || searchParams.has('sort')) && (
-          <button className="secondary-btn" type="button" onClick={() => { setSearch(''); setSpecies(''); setGender(''); setSortBy('newest'); setSearchParams({}); }}>
+          <button className="secondary-btn" type="button" onClick={() => { setSearch(''); setSpecies(''); setGender(''); setSortBy('newest'); setPage(1); setSearchParams({}); }}>
             Clear
           </button>
         )}
@@ -112,9 +119,20 @@ export default function Listings() {
       {loading ? <Loading>Finding pets…</Loading> : visibleListings.length === 0 ? (
         <EmptyState title="No pets found" message="Try changing your search or filters." />
       ) : (
-        <div className="dog-grid">
-          {visibleListings.map((pet) => <PetCard key={pet._id} pet={pet} />)}
-        </div>
+        <>
+          <div className="dog-grid">
+            {pageListings.map((pet) => <PetCard key={pet._id} pet={pet} />)}
+          </div>
+          <nav className="pagination" aria-label="Listings pagination">
+            <button type="button" disabled={page === 1} onClick={() => setPage((current) => current - 1)}>
+              Previous
+            </button>
+            <span aria-live="polite">Page {page} of {pageCount}</span>
+            <button type="button" disabled={page >= pageCount} onClick={() => setPage((current) => current + 1)}>
+              Next
+            </button>
+          </nav>
+        </>
       )}
     </section>
   );
