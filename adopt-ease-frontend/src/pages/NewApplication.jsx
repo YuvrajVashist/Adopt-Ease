@@ -28,9 +28,19 @@ export default function NewApplication() {
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
+    const application = {
+      ...form,
+      reason: form.reason.trim(),
+      experience: form.experience.trim(),
+    };
+    if (!application.reason || !application.experience) {
+      setError('Please enter a reason and describe your previous pet experience.');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      await post(`/adoptions/${petId}`, form);
+      await post(`/adoptions/${petId}`, application);
       navigate('/adoptions/my-applications', { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
