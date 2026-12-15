@@ -6,12 +6,14 @@ import PetCard from '../components/PetCard.jsx';
 import { EmptyState, ErrorMessage, Loading } from '../components/Status.jsx';
 
 const speciesOptions = ['Dog', 'Cat', 'Bird', 'Rabbit', 'Other'];
+const genderOptions = ['Male', 'Female', 'Unknown'];
 
 export default function Listings() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [species, setSpecies] = useState(searchParams.get('species') || '');
+  const [gender, setGender] = useState(searchParams.get('gender') || '');
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -20,6 +22,7 @@ export default function Listings() {
     let active = true;
     setSearch(searchParams.get('search') || '');
     setSpecies(searchParams.get('species') || '');
+    setGender(searchParams.get('gender') || '');
     setLoading(true);
     setError('');
 
@@ -45,8 +48,13 @@ export default function Listings() {
     const params = {};
     if (search.trim()) params.search = search.trim();
     if (species) params.species = species;
+    if (gender) params.gender = gender;
     setSearchParams(params);
   }
+
+  const visibleListings = gender
+    ? listings.filter((pet) => pet.gender === gender)
+    : listings;
 
   return (
     <section className="section page-section">
@@ -68,9 +76,13 @@ export default function Listings() {
           <option value="">All Animals</option>
           {speciesOptions.map((item) => <option key={item} value={item}>{item}s</option>)}
         </select>
+        <select value={gender} onChange={(event) => setGender(event.target.value)} aria-label="Filter by gender">
+          <option value="">Any gender</option>
+          {genderOptions.map((item) => <option key={item} value={item}>{item}</option>)}
+        </select>
         <button className="primary-btn" type="submit">Search</button>
-        {(searchParams.has('search') || searchParams.has('species')) && (
-          <button className="secondary-btn" type="button" onClick={() => { setSearch(''); setSpecies(''); setSearchParams({}); }}>
+        {(searchParams.has('search') || searchParams.has('species') || searchParams.has('gender')) && (
+          <button className="secondary-btn" type="button" onClick={() => { setSearch(''); setSpecies(''); setGender(''); setSearchParams({}); }}>
             Clear
           </button>
         )}
@@ -79,11 +91,11 @@ export default function Listings() {
       {user && <div className="section-action"><Link to="/listings/new" className="primary-btn">+ List a Pet</Link></div>}
 
       <ErrorMessage message={error} />
-      {loading ? <Loading>Finding pets…</Loading> : listings.length === 0 ? (
+      {loading ? <Loading>Finding pets…</Loading> : visibleListings.length === 0 ? (
         <EmptyState title="No pets found" message="Try changing your search or filters." />
       ) : (
         <div className="dog-grid">
-          {listings.map((pet) => <PetCard key={pet._id} pet={pet} />)}
+          {visibleListings.map((pet) => <PetCard key={pet._id} pet={pet} />)}
         </div>
       )}
     </section>
