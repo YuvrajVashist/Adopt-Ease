@@ -11,6 +11,7 @@ export default function ListingDetails() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [listing, setListing] = useState(null);
+  const [image, setImage] = useState(FALLBACK_IMAGE);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
@@ -19,7 +20,12 @@ export default function ListingDetails() {
     let active = true;
     setLoading(true);
     get(`/listings/${id}`)
-      .then((result) => { if (active) setListing(result.data); })
+      .then((result) => {
+        if (active) {
+          setListing(result.data);
+          setImage(result.data.images?.[0] || FALLBACK_IMAGE);
+        }
+      })
       .catch((err) => { if (active) setError(getErrorMessage(err)); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -48,7 +54,13 @@ export default function ListingDetails() {
     <section className="section page-section">
       <div className="pet-detail-layout">
         <div className="pet-detail-image">
-          <img src={listing.images?.[0] || FALLBACK_IMAGE} alt={listing.name} />
+          <img
+            src={image}
+            alt={listing.name}
+            onError={() => {
+              if (image !== FALLBACK_IMAGE) setImage(FALLBACK_IMAGE);
+            }}
+          />
         </div>
 
         <div className="pet-detail-content">
@@ -57,7 +69,7 @@ export default function ListingDetails() {
           <p className="pet-subtitle">{listing.breed}</p>
 
           <div className="pet-facts">
-            <p><strong>Age:</strong> {listing.age} years</p>
+            <p><strong>Age:</strong> {listing.age} {listing.age === 1 ? 'year' : 'years'}</p>
             <p><strong>Gender:</strong> {listing.gender}</p>
             <p><strong>Location:</strong> {listing.location}</p>
             <p><strong>Health:</strong> {listing.healthStatus || 'Not specified'}</p>
