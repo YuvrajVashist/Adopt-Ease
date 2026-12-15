@@ -1,14 +1,22 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const FALLBACK_IMAGE = 'https://placehold.co/600x400?text=Pet+Image';
 
 export default function PetCard({ pet, ownerView = false }) {
-  const image = pet.images?.[0] || FALLBACK_IMAGE;
+  const [image, setImage] = useState(pet.images?.[0] || FALLBACK_IMAGE);
 
   return (
     <article className="dog-card">
       <div className="dog-card-image">
-        <img src={image} alt={`Photo of ${pet.name}`} loading="lazy" />
+        <img
+          src={image}
+          alt={`Photo of ${pet.name}`}
+          loading="lazy"
+          onError={() => {
+            if (image !== FALLBACK_IMAGE) setImage(FALLBACK_IMAGE);
+          }}
+        />
         {pet.vaccinationStatus && <span className="vaccination-badge">Vaccinated</span>}
       </div>
       <div className="dog-card-content">
